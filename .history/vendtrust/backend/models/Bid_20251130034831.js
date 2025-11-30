@@ -1,0 +1,54 @@
+ÿþ// bid model
+const db=require("../config/db");
+const Bid = {
+
+  // Create a new Bid
+  create: async (data=> {
+    const { user_id, amount, purpose} = data;
+
+    const query = `
+      INSERT INTO bids 
+      (user_id, amount, purpose
+      VALUES (?, ?, ?)
+    `;
+
+    const values = [
+      user_id,
+      amount,
+      purpose
+    ];
+
+    const [result] = await db.execute(query, values);
+    return result;
+  },
+
+
+  // Get a bid by ID
+  findById: async (bid_id=> {
+    const query = `SELECT * FROM bids WHERE bid_id = ?`;
+    const [rows] = await db.execute(query, [bid_id]);
+    return rows[0];
+  },
+
+
+  // Get all open bids
+  getOpenBids: async (=> {
+    const query = `SELECT * FROM bids WHERE status = 'open' ORDER BY created_at DESC`;
+    const [rows] = await db.execute(query);
+    return rows;
+  },
+
+
+  // Update bid status
+  updateStatus: async (bid_id, status=> {
+    const query = `
+      UPDATE bids SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE bid_id = ?
+    `;
+    const [result] = await db.execute(query, [status, bid_id]);
+    return result;
+  }
+
+};
+
+module.exports = Bid;
+
